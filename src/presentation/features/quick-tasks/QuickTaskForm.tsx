@@ -18,12 +18,12 @@ import {
 import { ApiError } from '@/infrastructure/api/api-error';
 
 import { Input } from '@/presentation/components/ui/Input';
+import { Markdown } from '@/presentation/components/ui/Markdown';
 import { Modal } from '@/presentation/components/ui/Modal';
 
 import { cn } from '@/lib/utils';
 
 import { MarkdownToolbar } from './MarkdownToolbar';
-import { QuickTaskMarkdown } from './QuickTaskMarkdown';
 
 interface QuickTaskFormProps {
   open: boolean;
@@ -187,7 +187,7 @@ function Body({ task, onClose }: BodyProps) {
           ) : (
             <div className="min-h-[9rem] rounded-md border border-input bg-muted/30 px-3 py-2">
               {descriptionValue.trim() ? (
-                <QuickTaskMarkdown>{descriptionValue}</QuickTaskMarkdown>
+                <Markdown>{descriptionValue}</Markdown>
               ) : (
                 <p className="text-sm italic text-muted-foreground">
                   {t('descriptionPreviewEmpty')}
