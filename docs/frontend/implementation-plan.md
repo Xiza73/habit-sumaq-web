@@ -322,3 +322,63 @@ Estos módulos se planificarán después de las fases anteriores:
 - **Historial de quick-tasks completadas:** Hoy se pierden al cleanup; requiere tabla de log dedicada.
 - **Heatmap anual** en el dashboard de Rutinas.
 - **Mobile app nativa** con Expo reusando la misma API.
+
+## Fase E — Ocasiones (gastos compartidos)
+
+**Objetivo:** registrar los gastos de un viaje o plan grupal y repartirlos entre personas. Las
+partes ajenas se vuelven deudas reales, visibles tanto en la ocasión como en Deudas y préstamos —
+una sola fila, dos vistas.
+
+Contrato en el backend: [`api-reference.md#occasions-v100`](api-reference.md) y
+[`error-codes.md`](error-codes.md) (`OCCS_001`–`OCCS_010`).
+
+### E.1 — Registro del módulo
+
+- [ ] `occasions` en `FAVORITE_KEYS` + `NAV_REGISTRY` (`src/lib/nav-registry.ts`)
+- [ ] i18n `navigation.occasions` + namespace `occasions.*` en es / en / pt
+- [ ] Ruta `(dashboard)/occasions`
+- [ ] Entrada en Settings → Módulos (las keys son `text[]` libre en el backend, no hace falta tocar
+      ningún enum server-side)
+
+### E.2 — Lista de ocasiones
+
+- [ ] `useOccasions` + `occasionsKeys`
+- [ ] Toggle tabla / cards reusando `ViewModeToggle` — no inventar otro
+- [ ] Estado visible por ocasión (`EMPTY | OPEN | SETTLED`) y avance real:
+      **"4 de 7 liquidadas · S/ 240 de S/ 560 pendiente"**
+- [ ] Alta / edición / borrado. La moneda se elige al crear y queda bloqueada al editar
+
+### E.3 — Detalle de una ocasión
+
+- [ ] Lista de gastos, cada uno con **sus participantes y el monto de cada uno** — no un resumen
+      por persona: la unidad que el usuario quiere ver es el gasto
+- [ ] Formulario de gasto: descripción, monto, fecha, quién pagó, participantes
+- [ ] **Dividir en partes iguales**: reparte el total y deja cada monto editable. Ayuda del cliente;
+      lo que viaja al servidor son montos fijos
+- [ ] El cuadre `sum(partes) == total` se muestra en vivo, con el faltante o el sobrante. Un
+      formulario de dinero no puede dejar enviar algo que el servidor va a rechazar
+- [ ] Marcar la parte propia (`isMe`), como máximo una
+
+### E.4 — Integración con Deudas y préstamos
+
+- [ ] Mostrar el origen "Ocasión · Cusco 2026" en la fila de deuda, desde `occasion` del DTO
+- [ ] Enlace desde la deuda a su ocasión
+
+### Decisiones ya tomadas
+
+| Tema | Decisión |
+| --- | --- |
+| Personas | **Texto libre** (`reference`), igual que en deudas. Sin entidad de personas |
+| Moneda | **Una por ocasión**, inmutable. Las deudas se agrupan por `(reference, currency)` |
+| Tu parte | Eres un participante más (`isMe`), pero tu parte **no genera deuda** |
+| Cierre | **Sin botón.** El estado se deriva de las deudas |
+| Pagó otro | **Soportado.** Solo tu parte genera deuda, hacia quien pagó |
+
+### Lo que la UI tiene que decir, no esconder
+
+Cuando paga otro, las partes de los **demás** no generan deuda — el modelo no puede representar
+"Ana le debe a Luis" (ver `business-model.md#módulo-occasions-gastos-compartidos-por-ocasión` en el backend). La ocasión las
+muestra igual, porque el total tiene que cuadrar y hay que poder ver quién estuvo, pero la UI no
+debe dar a entender que esas partes se van a cobrar solas.
+
+---

@@ -437,3 +437,37 @@ Los tres paths escriben al mismo `favoriteKeys`. La invalidación del query de s
 3. **Refresh token** se maneja automáticamente via cookie `HttpOnly`. Expira en 7 días.
 4. **Rate limit en refresh:** máximo 10 requests por 60 segundos.
 5. Al hacer **logout**, el refresh token se revoca y la cookie se elimina.
+
+## Ocasiones
+
+1. **La moneda se elige al crear y no se edita.** El formulario de edición la muestra deshabilitada
+   con el motivo a la vista, igual que hace Presupuestos. Las deudas se agrupan por
+   `(reference, currency)`: cambiarla partiría a la misma persona en dos grupos.
+
+2. **La unidad de la vista es el gasto, no la persona.** Cada gasto lista a sus participantes con el
+   monto de cada uno. Un resumen "cuánto me debe Ana en total" ya existe en Deudas y préstamos; acá
+   la pregunta es "qué se gastó y quiénes estaban".
+
+3. **Dividir en partes iguales reparte y suelta.** Es un botón que escribe montos, no un modo. Tras
+   usarlo cada monto queda editable, porque 100 entre 3 no da tres números iguales y alguien tiene
+   que quedarse con el centavo.
+
+4. **El cuadre se muestra mientras se escribe.** `sum(partes)` contra el total, con el faltante o el
+   sobrante visible y el envío bloqueado si no da. El servidor rechaza con `OCCS_003`; un formulario
+   de dinero no debería dejar llegar hasta ahí.
+
+5. **Tu parte no es una deuda.** Se marca con `isMe`, cuenta para el total y se muestra, pero nunca
+   genera fila en deudas. Como máximo una por gasto.
+
+6. **Cuando paga otro, solo tu parte se cobra.** Las partes de los demás se registran y se ven, pero
+   no generan deuda: la app no puede representar una deuda entre dos terceros. La UI lo dice; no las
+   muestra como pendientes de cobro.
+
+7. **El estado es derivado.** `EMPTY | OPEN | SETTLED` sale de las deudas enlazadas. No hay botón de
+   cerrar. Junto al estado va el avance real — liquidadas sobre total, y monto pendiente — porque
+   "Abierta" sola no dice si falta un café o medio viaje.
+
+8. **Borrar un gasto con pagos registrados está prohibido** (`OCCS_008`). El error se muestra como lo
+   que es: hay dinero que ya se movió, y primero hay que liquidar o revertir esos pagos.
+
+---
