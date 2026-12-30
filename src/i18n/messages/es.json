@@ -459,6 +459,7 @@
         "title": "Participantes",
         "hint": "El monto de cada participante se descuenta como un préstamo pendiente. Tu parte es el resto del monto total.",
         "amount": "Monto",
+        "markAll": "Todos ya pagaron",
         "alreadyPaid": "Ya me pagó"
       }
     },

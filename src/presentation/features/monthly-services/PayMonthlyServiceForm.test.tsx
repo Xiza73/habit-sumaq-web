@@ -254,7 +254,9 @@ describe('PayMonthlyServiceForm — shared service with participants', () => {
 
   it('renders an "already paid" checkbox per participant, unchecked by default', () => {
     renderForm();
-    const checkboxes = screen.getAllByRole('checkbox');
+    // By accessible name, not by position: the section header carries a
+    // mark-all box of its own, so index 0 is not a participant.
+    const checkboxes = screen.getAllByRole('checkbox', { name: /^ya me pag\u00f3$/i });
     expect(checkboxes).toHaveLength(2);
     checkboxes.forEach((checkbox) => expect(checkbox).not.toBeChecked());
   });
@@ -267,7 +269,7 @@ describe('PayMonthlyServiceForm — shared service with participants', () => {
     await user.clear(anaAmountInput);
     await user.type(anaAmountInput, '15');
 
-    const anaCheckbox = screen.getAllByRole('checkbox')[0];
+    const anaCheckbox = screen.getAllByRole('checkbox', { name: /^ya me pag\u00f3$/i })[0];
     await user.click(anaCheckbox);
 
     await user.click(screen.getByRole('button', { name: /confirmar pago/i }));
@@ -280,6 +282,52 @@ describe('PayMonthlyServiceForm — shared service with participants', () => {
       { reference: 'Ana', amount: 15, alreadyPaid: true },
       { reference: 'Luis', amount: 8, alreadyPaid: false },
     ]);
+  });
+
+  describe('marking everyone at once', () => {
+    const rowBoxes = () => screen.getAllByRole('checkbox', { name: /^ya me pag\u00f3$/i });
+    const allBox = () => screen.getByRole('checkbox', { name: /todos ya pagaron/i });
+
+    it('marks every participant from the header', async () => {
+      // Ticking six people one at a time is the whole complaint.
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(allBox());
+
+      rowBoxes().forEach((box) => expect(box).toBeChecked());
+    });
+
+    it('clears every participant when unticked', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(allBox());
+      await user.click(allBox());
+
+      rowBoxes().forEach((box) => expect(box).not.toBeChecked());
+    });
+
+    it('sits indeterminate while only some are marked', async () => {
+      // Unchecked would claim nobody has paid while one of them has.
+      const user = userEvent.setup();
+      renderForm();
+
+      await user.click(rowBoxes()[0]);
+
+      expect(allBox()).not.toBeChecked();
+      expect((allBox() as HTMLInputElement).indeterminate).toBe(true);
+    });
+
+    it('turns itself on once the last one is marked by hand', async () => {
+      const user = userEvent.setup();
+      renderForm();
+
+      for (const box of rowBoxes()) await user.click(box);
+
+      expect(allBox()).toBeChecked();
+      expect((allBox() as HTMLInputElement).indeterminate).toBe(false);
+    });
   });
 
   it('holds the split section in a loading state until participants resolve (no early regular-payment assumption)', () => {

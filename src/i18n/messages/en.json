@@ -459,6 +459,7 @@
         "title": "Participants",
         "hint": "Each participant's amount is deducted as a pending loan. Your share is the rest of the total amount.",
         "amount": "Amount",
+        "markAll": "Everyone already paid",
         "alreadyPaid": "Already paid me"
       }
     },
