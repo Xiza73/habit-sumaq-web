@@ -16,10 +16,10 @@ import { type CreateTaskInput, createTaskSchema } from '@/core/domain/schemas/ta
 import { ApiError } from '@/infrastructure/api/api-error';
 
 import { Input } from '@/presentation/components/ui/Input';
+import { Markdown } from '@/presentation/components/ui/Markdown';
 import { Modal } from '@/presentation/components/ui/Modal';
 import { Select } from '@/presentation/components/ui/Select';
 import { MarkdownToolbar } from '@/presentation/features/quick-tasks/MarkdownToolbar';
-import { QuickTaskMarkdown } from '@/presentation/features/quick-tasks/QuickTaskMarkdown';
 
 import { cn } from '@/lib/utils';
 
@@ -40,7 +40,7 @@ interface TaskFormProps {
  *   backend resets the position to the end of the destination section
  *   automatically.
  *
- * Description is markdown — reuses the `QuickTaskMarkdown` renderer + the
+ * Description is markdown — reuses the `Markdown` renderer + the
  * shared `MarkdownToolbar` so the editing UX matches Prioridades.
  *
  * Body lives in `<Body>` so it can compute its `defaultValues` straight from
@@ -238,7 +238,7 @@ function Body({ task, defaultSectionId, sections, onClose }: BodyProps) {
           ) : (
             <div className="min-h-[9rem] rounded-md border border-input bg-muted/30 px-3 py-2">
               {descriptionValue.trim() ? (
-                <QuickTaskMarkdown>{descriptionValue}</QuickTaskMarkdown>
+                <Markdown>{descriptionValue}</Markdown>
               ) : (
                 <p className="text-sm italic text-muted-foreground">
                   {t('task.descriptionPreviewEmpty')}
