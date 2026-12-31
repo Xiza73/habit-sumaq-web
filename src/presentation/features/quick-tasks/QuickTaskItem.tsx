@@ -12,10 +12,9 @@ import { useDeleteQuickTask, useUpdateQuickTask } from '@/core/application/hooks
 import { type QuickTask } from '@/core/domain/entities/quick-task';
 
 import { ConfirmDialog } from '@/presentation/components/feedback/ConfirmDialog';
+import { Markdown } from '@/presentation/components/ui/Markdown';
 
 import { cn } from '@/lib/utils';
-
-import { QuickTaskMarkdown } from './QuickTaskMarkdown';
 
 interface QuickTaskItemProps {
   task: QuickTask;
@@ -191,7 +190,7 @@ export function QuickTaskItem({
 
         {hasDescription && expanded && (
           <div className="border-t border-border px-4 py-3">
-            <QuickTaskMarkdown>{task.description ?? ''}</QuickTaskMarkdown>
+            <Markdown>{task.description ?? ''}</Markdown>
           </div>
         )}
       </div>

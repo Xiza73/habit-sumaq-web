@@ -459,6 +459,7 @@
         "title": "Participantes",
         "hint": "O valor de cada participante é descontado como um empréstimo pendente. Sua parte é o restante do valor total.",
         "amount": "Valor",
+        "markAll": "Todos já pagaram",
         "alreadyPaid": "Já me pagou"
       }
     },
