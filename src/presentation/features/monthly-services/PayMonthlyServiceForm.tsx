@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -84,6 +84,19 @@ export function PayMonthlyServiceForm({ open, service, onClose }: PayMonthlyServ
     control: form.control,
     name: 'participants',
   });
+
+  // Watched rather than read from `participantFields`: `useFieldArray` keeps
+  // the rows it was given, not what the checkboxes hold now, so the header
+  // would never notice a tick.
+  const watchedParticipants = useWatch({ control: form.control, name: 'participants' }) ?? [];
+  const markedCount = watchedParticipants.filter((p) => p?.alreadyPaid).length;
+  const allMarked = watchedParticipants.length > 0 && markedCount === watchedParticipants.length;
+
+  function markAllParticipants(paid: boolean) {
+    participantFields.forEach((_, index) => {
+      form.setValue(`participants.${index}.alreadyPaid`, paid, { shouldDirty: true });
+    });
+  }
 
   useEffect(() => {
     if (!open || !service) return;
@@ -219,11 +232,28 @@ export function PayMonthlyServiceForm({ open, service, onClose }: PayMonthlyServ
         ) : (
           isShared && (
             <div className="space-y-2 rounded-lg border border-border p-3">
-              <div>
-                <h3 className="text-sm font-medium">{t('payForm.participants.title')}</h3>
-                <p className="text-[11px] text-muted-foreground">
-                  {t('payForm.participants.hint')}
-                </p>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-medium">{t('payForm.participants.title')}</h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    {t('payForm.participants.hint')}
+                  </p>
+                </div>
+                {/* Marking six people one by one is the whole complaint. The
+                    box is indeterminate while only some are marked, so the
+                    header never claims a state the rows do not have. */}
+                <label className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={allMarked}
+                    ref={(el) => {
+                      if (el) el.indeterminate = markedCount > 0 && !allMarked;
+                    }}
+                    onChange={(e) => markAllParticipants(e.target.checked)}
+                    className="size-3.5 cursor-pointer rounded border-input accent-primary"
+                  />
+                  {t('payForm.participants.markAll')}
+                </label>
               </div>
               <ul className="space-y-2">
                 {participantFields.map((field, index) => (
