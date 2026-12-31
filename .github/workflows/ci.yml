@@ -101,7 +101,14 @@ jobs:
 
   e2e:
     name: End-to-end (real backend, Postgres and Redis)
-    runs-on: ubuntu-latest
+    # Pinned, not `ubuntu-latest`. GitHub rolled that label to Ubuntu 26.04 and
+    # Playwright stopped finding a chromium build for it, which failed every
+    # open PR at once — including one that touched nothing but documentation.
+    # A floating image is the wrong base for the job that stands in for
+    # production: it changes the environment under the suite without a commit
+    # to point at. Bump this deliberately, once a Playwright release supports
+    # the next image.
+    runs-on: ubuntu-24.04
 
     # Playwright is the only layer that sees real layout. jsdom has none, so
     # anything positional — the portalled row-actions menu flipping up, the
